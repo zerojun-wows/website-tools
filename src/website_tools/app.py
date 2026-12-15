@@ -1,9 +1,80 @@
+from datetime import datetime
 from pathlib import Path
 from website_tools.wows_updates.llm_extractor import extract_update
 from website_tools.wows_updates.scraper import scrape_update
 from website_tools.wows_updates.storage import save_update, load_update
 
 import streamlit as st
+
+# ─── functions for this page ────────────────────────────────────────
+
+def format_date(date_value: str | None) -> str:
+    if not date_value:
+        return ""
+
+    try:
+        return datetime.strptime(date_value, "%Y-%m-%d").strftime("%d.%m.%Y")
+    except ValueError:
+        return date_value
+
+def format_date_range(start_date: str | None, end_date: str | None) -> str:
+    if start_date and end_date:
+        return f" ({format_date(start_date)} bis {format_date(end_date)})"
+    elif start_date:
+        return f" (ab {format_date(start_date)})"
+    elif end_date:
+        return f" (bis {format_date(end_date)})"
+
+    return ""
+
+def generate_flatpress_post(update) -> str:
+    lines = []
+
+    # Einleitung
+    lines.append(update.introduction)
+    lines.append("")
+
+    # Übersicht
+    lines.append("[b]Übersicht der im Update enthaltenen Punkte:[/b]")
+    lines.append("[list=#]")
+
+    for point in update.update_points:
+        date_range = format_date_range(
+            point.start_date,
+            point.end_date,
+        )
+        lines.append(f"[*] {point.title}{date_range}")
+
+    lines.append("[/list]")
+    lines.append("")
+
+    # Besprechung
+    lines.append("[b]Besprechung der Punkte[/b] [more]")
+    lines.append("")
+
+    for index, point in enumerate(update.update_points, start=1):
+        date_range = format_date_range(
+            point.start_date,
+            point.end_date,
+        )
+
+        lines.append(f"[b]{index}. {point.title}{date_range}[/b]")
+        lines.append("")
+        lines.append(point.comment)
+        lines.append("")
+
+    # Quellenangaben
+    lines.append("&nbsp;<br>[h6]Quellenangaben:[/h6]")
+    lines.append("[list]")
+    lines.append(
+        f'[*] <a href="{update.source_url}" target="_blank">'
+        f'{update.source_url}</a>'
+    )
+    lines.append("[/list]")
+
+    return "\n".join(lines)
+
+# ─── page content ───────────────────────────────────────────────────
 
 st.set_page_config(
     page_title="WoWS Update-Assistent",
@@ -56,22 +127,6 @@ update_url = st.text_input(
 
 if "update" not in st.session_state:
     st.session_state["update"] = None
-
-    # Vorherige Analyse und Eingabewerte zurücksetzen
-    # st.session_state["update"] = None
-
-    # for key in [
-    #     "update_title",
-    #     "update_number",
-    #     "update_introduction",
-    #     "update_release_date",
-    # ]:
-        # st.session_state.pop(key, None)
-
-    # Alte Kommentare entfernen
-    # for key in list(st.session_state.keys()):
-    #     if key.startswith("point_comment_"):
-    #         del st.session_state[key]
 
 if st.button("Update analysieren"):
     st.write("DEBUG – Button Update analysieren wurde ausgelöst")
@@ -181,3 +236,57 @@ if st.session_state["update"] is not None:
             st.success(f"Update wurde gespeichert: {filepath}")
         except Exception as error:
             st.error(f"Fehler beim Speichern: {error}")
+
+st.divider()
+
+# st.subheader("Beitragsvorschau")
+
+flatpress_post = generate_flatpress_post(update)
+
+st.subheader("FlatPress-Beitrag (BBCode)")
+# st.text_area(
+#     "Beitrag zum Kopieren",
+#     value=flatpress_post,
+#     height=600,
+# )
+st.code(flatpress_post, language=None)
+# if st.session_state["update"] is not None:
+#     update = st.session_state["update"]
+
+#     st.markdown(f"# {update.title}")
+
+#     st.markdown(update.introduction)
+
+#     st.markdown(
+#         "**Übersicht der im Update enthaltenen Punkte:**"
+#     )
+
+#     overview_items = []
+
+#     for point in update.update_points:
+#         date_range = format_date_range(point.start_date, point.end_date)
+
+#         overview_items.append(f"[*] {point.title}{date_range}")
+
+#     overview = "\n".join(overview_items)
+
+#     st.text(f"[list=#]\n{overview}\n[/list]")
+
+#     st.markdown("**Besprechung der Punkte**")
+#     st.text("[more]")
+
+#     for index, point in enumerate(update.update_points, start=1):
+#         date_range = format_date_range(point.start_date, point.end_date)
+
+#         st.text(f"[b]{index}. {point.title}{date_range}[/b]")
+#         st.text(point.comment)
+#         st.text("")
+
+#     st.text("")
+#     st.text("&nbsp;<br>[h6]Quellenangaben:[/h6]")
+#     st.text("[list]")
+#     st.text(
+#         f'[*] <a href="{update.source_url}" target="_blank">'
+#         f'{update.source_url}</a>'
+#     )
+#     st.text("[/list]")
