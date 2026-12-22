@@ -1,10 +1,10 @@
 import json
 import os
-import requests
 
+import requests
 from dotenv import load_dotenv
 
-from website_tools.wows_updates.models import WowsUpdate, UpdatePoint
+from website_tools.wows_updates.models import UpdatePoint, WowsUpdate
 
 load_dotenv()
 
@@ -98,6 +98,7 @@ Wichtig:
 Gib ausschließlich ein gültiges JSON-Objekt zurück.
 """
 
+
 def test_openrouter_connection() -> str:
     """Testet die Verbindung zur OpenRouter-API."""
 
@@ -115,7 +116,7 @@ def test_openrouter_connection() -> str:
             "messages": [
                 {
                     "role": "user",
-                    "content": "Antworte bitte nur mit: Verbindung erfolgreich!"
+                    "content": "Antworte bitte nur mit: Verbindung erfolgreich!",
                 }
             ],
         },
@@ -127,6 +128,7 @@ def test_openrouter_connection() -> str:
     data = response.json()
 
     return data["choices"][0]["message"]["content"]
+
 
 def extract_update(article_text: str, source_url: str) -> WowsUpdate:
 
@@ -156,10 +158,7 @@ def extract_update(article_text: str, source_url: str) -> WowsUpdate:
 
     update_data = json.loads(result)
 
-    update_points = [
-        UpdatePoint(**point)
-        for point in update_data["update_points"]
-    ]
+    update_points = [UpdatePoint(**point) for point in update_data["update_points"]]
 
     return WowsUpdate(
         title=update_data["title"],

@@ -1,4 +1,3 @@
-
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
@@ -13,10 +12,12 @@ from playwright.sync_api import sync_playwright
 
 #     return response.text
 
+
 def parse_html(html: str) -> BeautifulSoup:
     """Wandelt HTML in ein durchsuchbares BeautifulSoup-Objekt um."""
 
     return BeautifulSoup(html, "lxml")
+
 
 def get_article(soup):
     """Sucht den eigentlichen Updateartikel."""
@@ -30,6 +31,7 @@ def extract_article_text(article):
         raise ValueError("Artikelcontainer wurde nicht gefunden.")
 
     return article.get_text("\n", strip=True)
+
 
 def fetch_page_with_browser(url: str) -> str:
     """Lädt eine Webseite mit einem JavaScript-fähigen Browser."""
@@ -47,8 +49,8 @@ def fetch_page_with_browser(url: str) -> str:
         finally:
             browser.close()
 
-
     return html
+
 
 def scrape_update(url: str) -> str:
     """Lädt einen WoWS-Updateartikel und extrahiert dessen Text."""

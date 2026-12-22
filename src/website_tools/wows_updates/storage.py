@@ -19,6 +19,7 @@ def save_update(update: WowsUpdate, filepath: str) -> None:
             indent=4,
         )
 
+
 def load_update(filepath: str) -> WowsUpdate:
     """Lädt ein gespeichertes WoWS-Update einschließlich Kommentare."""
 
@@ -29,9 +30,6 @@ def load_update(filepath: str) -> WowsUpdate:
 
     from website_tools.wows_updates.models import UpdatePoint
 
-    data["update_points"] = [
-        UpdatePoint(**point)
-        for point in data["update_points"]
-    ]
+    data["update_points"] = [UpdatePoint(**point) for point in data["update_points"]]
 
     return WowsUpdate(**data)
