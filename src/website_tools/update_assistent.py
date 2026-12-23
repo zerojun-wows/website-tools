@@ -23,11 +23,11 @@ def format_date(date_value: str | None) -> str:
 
 def format_date_range(start_date: str | None, end_date: str | None) -> str:
     if start_date and end_date:
-        return f" ({format_date(start_date)} bis {format_date(end_date)})"
+        return f" <small>({format_date(start_date)} bis {format_date(end_date)})</small>"
     elif start_date:
-        return f" (ab {format_date(start_date)})"
+        return f" <small>(ab {format_date(start_date)})</small>"
     elif end_date:
-        return f" (bis {format_date(end_date)})"
+        return f" <small>(bis {format_date(end_date)})</small>"
 
     return ""
 
@@ -47,7 +47,7 @@ def generate_flatpress_post(update) -> str:
             point.start_date,
             point.end_date,
         )
-        lines.append(f"[*] {point.title}<small>{date_range}</small>")
+        lines.append(f"[*] {point.title}{date_range}")
 
     lines.extend(
         [
@@ -66,7 +66,7 @@ def generate_flatpress_post(update) -> str:
         )
         lines.extend(
             [
-                f"[b]{index}. {point.title}<small>{date_range}</small>[/b]",
+                f"[b]{index}. {point.title}{date_range}[/b]",
                 "",
                 point.comment,
                 "",
@@ -96,6 +96,7 @@ st.set_page_config(
 st.title("⚓ WoWs - Update-Assistent")
 st.write("Erstelle Beiträge für deine World-of-Warships-Webseite.")
 
+# ─── 1. start new update article ────────────────────────────────────
 with st.container(border=True):
     st.subheader("Neuen Updateartikel analysieren")
 
@@ -148,7 +149,7 @@ with st.container(border=True):
             ) as error:
                 st.error(f"Fehler beim Analysieren: {error}")
 
-
+# ─── 2. load saved update article date ──────────────────────────────
 with st.container(border=True):
     st.subheader("Gespeicherte Updates")
 
@@ -182,10 +183,11 @@ with st.container(border=True):
             st.error(f"Fehler beim Laden: {error}")
 
 
-# ─── Update data ────────────────────────────────────────────────────
+# ─── 3. Update data ─────────────────────────────────────────────────
 if st.session_state["update"] is not None:
     update = st.session_state["update"]
 
+    # ─── 3.1 Update header data ─────────────────────────────────────
     with st.container(border=True):
         st.write("### Extrahierte Update-Daten")
 
@@ -221,15 +223,14 @@ if st.session_state["update"] is not None:
             height=150,
             key="update_introduction",
         )
-
+    # ─── 3.2 Update points ──────────────────────────────────────────
     st.write(f"### Updatepunkte ({len(update.update_points)})")
 
     for index, point in enumerate(update.update_points, start=1):
         with st.container(border=True):
-            # st.write(f"**{index}. {point.title}**")
 
             point.title = st.text_input(
-                f"**{index}. {point.title}** - Korrigieren, falls erforderlich",
+                f"**{index}. {point.title}** <small>- Korrigieren, falls erforderlich</small>",
                 value=point.title,
                 key=f"point_title_{index}",
             )
@@ -254,7 +255,7 @@ if st.session_state["update"] is not None:
                 key=comment_key,
             )
 
-    # ─── save update data as json to be loadable later ──────────────────
+# ─── 4. Save update data as json to be loadable later ───────────────
     with st.container(border=True):
         st.subheader("Update speichern")
 
@@ -274,7 +275,7 @@ if st.session_state["update"] is not None:
             ) as error:
                 st.error(f"Fehler beim Speichern: {error}")
 
-# ─── Flatpress output ───────────────────────────────────────────────
+# ─── 5. Flatpress output ───────────────────────────────────────────────
 if st.session_state["update"] is not None:
     update = st.session_state["update"]
 
