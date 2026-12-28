@@ -23,13 +23,21 @@ def format_date(date_value: str | None) -> str:
 
 def format_date_range(start_date: str | None, end_date: str | None) -> str:
     if start_date and end_date:
-        return f" <small>({format_date(start_date)} bis {format_date(end_date)})</small>"
+        return f" ({format_date(start_date)} bis {format_date(end_date)})"
     elif start_date:
-        return f" <small>(ab {format_date(start_date)})</small>"
+        return f" (ab {format_date(start_date)})"
     elif end_date:
-        return f" <small>(bis {format_date(end_date)})</small>"
+        return f" (bis {format_date(end_date)})"
 
     return ""
+
+
+def format_date_range_for_flatpress(
+    start_date: str | None, end_date: str | None
+) -> str:
+    date_range = format_date_range(start_date, end_date).strip()
+
+    return f" <small>{date_range}</small>" if date_range else ""
 
 
 def generate_flatpress_post(update) -> str:
@@ -43,7 +51,7 @@ def generate_flatpress_post(update) -> str:
     ]
 
     for point in update.update_points:
-        date_range = format_date_range(
+        date_range = format_date_range_for_flatpress(
             point.start_date,
             point.end_date,
         )
@@ -60,7 +68,7 @@ def generate_flatpress_post(update) -> str:
     )
 
     for index, point in enumerate(update.update_points, start=1):
-        date_range = format_date_range(
+        date_range = format_date_range_for_flatpress(
             point.start_date,
             point.end_date,
         )
@@ -98,7 +106,7 @@ st.write("Erstelle Beiträge für deine World-of-Warships-Webseite.")
 
 # ─── 1. start new update article ────────────────────────────────────
 with st.container(border=True):
-    st.subheader("Neuen Updateartikel analysieren")
+    st.subheader("1. Neuen Updateartikel analysieren")
 
     update_url = st.text_input(
         "URL des offiziellen Updateartikels",
@@ -151,7 +159,7 @@ with st.container(border=True):
 
 # ─── 2. load saved update article date ──────────────────────────────
 with st.container(border=True):
-    st.subheader("Gespeicherte Updates")
+    st.subheader("2. Gespeicherte Updates")
 
     update_files = sorted(Path("data/updates").glob("update_*.json"))
 
@@ -189,7 +197,7 @@ if st.session_state["update"] is not None:
 
     # ─── 3.1 Update header data ─────────────────────────────────────
     with st.container(border=True):
-        st.write("### Extrahierte Update-Daten")
+        st.subheader("3.1 Extrahierte Update-Daten")
 
         if "update_title" not in st.session_state:
             st.session_state["update_title"] = update.title
@@ -224,40 +232,40 @@ if st.session_state["update"] is not None:
             key="update_introduction",
         )
     # ─── 3.2 Update points ──────────────────────────────────────────
-    st.write(f"### Updatepunkte ({len(update.update_points)})")
-
-    for index, point in enumerate(update.update_points, start=1):
-        with st.container(border=True):
-
-            point.title = st.text_input(
-                f"**{index}. {point.title}** <small>- Korrigieren, falls erforderlich</small>",
-                value=point.title,
-                key=f"point_title_{index}",
-            )
-
-            if date_range := (
-                format_date_range(point.start_date, point.end_date)
-                .replace("(", "")
-                .replace(")", "")
-            ):
-                st.write(f"Zeitraum:{date_range}")
-            else:
-                st.write("Zeitraum: Nicht angegeben")
-
-            st.write(point.description)
-            comment_key = f"point_comment_{index}"
-
-            if comment_key not in st.session_state:
-                st.session_state[comment_key] = point.comment
-
-            point.comment = st.text_area(
-                f"Mein Kommentar zu Punkt {index}",
-                key=comment_key,
-            )
-
-# ─── 4. Save update data as json to be loadable later ───────────────
     with st.container(border=True):
-        st.subheader("Update speichern")
+        st.subheader(f"3.2 Updatepunkte ({len(update.update_points)})")
+
+        for index, point in enumerate(update.update_points, start=1):
+            with st.container(border=True):
+                point.title = st.text_input(
+                    f"**{index}. {point.title}** <small>- Korrigieren, falls erforderlich</small>",
+                    value=point.title,
+                    key=f"point_title_{index}",
+                )
+
+                if date_range := (
+                    format_date_range(point.start_date, point.end_date)
+                    .replace("(", "")
+                    .replace(")", "")
+                ):
+                    st.write(f"Zeitraum:{date_range}")
+                else:
+                    st.write("Zeitraum: Nicht angegeben")
+
+                st.write(point.description)
+                comment_key = f"point_comment_{index}"
+
+                if comment_key not in st.session_state:
+                    st.session_state[comment_key] = point.comment
+
+                point.comment = st.text_area(
+                    f"Mein Kommentar zu Punkt {index}",
+                    key=comment_key,
+                )
+
+    # ─── 4. Save update data as json to be loadable later ───────────────
+    with st.container(border=True):
+        st.subheader("4. Update speichern")
 
         if st.button("Update speichern"):
             try:
@@ -280,22 +288,20 @@ if st.session_state["update"] is not None:
     update = st.session_state["update"]
 
     with st.container(border=True):
-        st.subheader("Flatpress-Titel")
+        st.subheader("5. Flatpress-Artikel")
 
+        st.write("Titel:")
         st.code(st.session_state["update_title"], language=None)
 
-        st.subheader("Flatpress-Datum")
-
+        st.write("Datum:")
         st.code(st.session_state["update_release_date"], language=None)
 
-        st.subheader("Flatpress-Uhrzeit")
-
+        st.write("Uhrzeit")
         st.code("19:00:00", language=None)
 
         flatpress_post = generate_flatpress_post(update)
 
-        st.subheader("FlatPress-Beitrag (BBCode)")
-
+        st.write("FlatPress-Beitrag (BBCode)")
         st.code(flatpress_post, language=None)
 
         st.download_button(

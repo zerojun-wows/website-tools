@@ -1,17 +1,6 @@
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
-# import requests
-
-
-# def fetch_page(url: str) -> str:
-#     """Lädt eine Webseite und gibt den HTML-Inhalt zurück."""
-
-#     response = requests.get(url, timeout=20)
-#     response.raise_for_status()
-
-#     return response.text
-
 
 def parse_html(html: str) -> BeautifulSoup:
     """Wandelt HTML in ein durchsuchbares BeautifulSoup-Objekt um."""
@@ -58,6 +47,6 @@ def scrape_update(url: str) -> str:
     html = fetch_page_with_browser(url)
     soup = parse_html(html)
     article = get_article(soup)
-    article_text = extract_article_text(article)
-
-    return article_text
+    return extract_article_text(
+        article
+    )  # returns the extracted text of the update article

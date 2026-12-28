@@ -131,6 +131,7 @@ def test_openrouter_connection() -> str:
 
 
 def extract_update(article_text: str, source_url: str) -> WowsUpdate:
+    """Extrahiert die Updateinformationen aus dem Artikeltext mithilfe der OpenRouter-API."""
 
     if not OPENROUTER_API_KEY:
         raise ValueError("OpenRouter API-Key fehlt.")

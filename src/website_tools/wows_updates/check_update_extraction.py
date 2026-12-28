@@ -1,15 +1,19 @@
 from website_tools.wows_updates.llm_extractor import extract_update
-from website_tools.wows_updates.scraper import fetch_page_with_browser, get_article, parse_html, scrape_update
-
+from website_tools.wows_updates.scraper import (
+    fetch_page_with_browser,
+    get_article,
+    parse_html,
+    scrape_update,
+)
 
 URL = (
-    "https://worldofwarships.eu/de/news/game-updates/"
-    "update-1510-horror-from-the-abyss/"
+    "https://worldofwarships.eu/de/news/game-updates/update-1510-horror-from-the-abyss/"
 )
 # URL = (
 #     "https://worldofwarships.eu/de/news/game-updates/"
 #     "update-159-pacific-front/"
 # )
+
 
 def test_article_structure():
 
@@ -30,12 +34,13 @@ def test_article_structure():
         if text:
             print(f"{heading.name}: {text}")
 
+
 def first_three_sections():
 
     html = fetch_page_with_browser(URL)
     soup = parse_html(html)
     article = get_article(soup)
-    
+
     print("\nErste drei Hauptabschnitte:")
 
     sections = article.find_all("h2")
@@ -58,9 +63,11 @@ def first_three_sections():
     # )
 
     heading = article.find(
-        lambda tag: tag.name == "h2"
-        and tag.get_text(" ", strip=True).replace("\xa0", " ")
-        == "Schrecken aus der Tiefe"
+        lambda tag: (
+            tag.name == "h2"
+            and tag.get_text(" ", strip=True).replace("\xa0", " ")
+            == "Schrecken aus der Tiefe"
+        )
     )
 
     print("\nÜberschriften mit tatsächlichem Textinhalt:")
@@ -111,6 +118,7 @@ def main():
 
     # test_article_structure()
     # first_three_sections()
+
 
 if __name__ == "__main__":
     main()
